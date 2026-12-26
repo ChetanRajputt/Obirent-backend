@@ -15,10 +15,3 @@ export class ApiError extends Error {
   static notFound = (message = "Resource not found") => new ApiError(message, API_STATUS.NOT_FOUND);
   static conflict = (message: string) => new ApiError(message, API_STATUS.CONFLICT);
 }
-
-// temporary test: delete after the check
-const error = ApiError.notFound("Product not found");
-console.log(error.name, error.status, error.message);
-console.log("is Error?", error instanceof Error);
-console.log("is ApiError?", error instanceof ApiError);
-console.log("plain Error is ApiError?", new Error("x") instanceof ApiError);

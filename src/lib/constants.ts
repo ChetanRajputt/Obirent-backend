@@ -10,3 +10,6 @@ export const API_STATUS = {
   INTERNAL_ERROR: 500,
   SERVICE_UNAVAILABLE: 503,
 } as const;
+
+export const AUTH_SESSION_COOKIE = "obirent_session";
+export const AUTH_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;

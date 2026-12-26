@@ -1,9 +1,16 @@
+import type { AuthUser } from "./auth.types.js";
+
 export {};
 
 declare global {
   namespace Express {
     interface Request {
-      validated?: unknown;
+      validated?: {
+        body?: unknown;
+        query?: unknown;
+        params?: unknown;
+      };
+      authUser?: AuthUser;
     }
   }
 }
