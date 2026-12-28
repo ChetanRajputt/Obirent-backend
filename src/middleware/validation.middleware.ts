@@ -15,3 +15,5 @@ export const validate =
       next(error instanceof ValidationError ? ApiError.badRequest(error.errors[0] ?? "Invalid request") : error);
     }
   };
+
+export const getValidated = <S extends Schema>(req: Request): InferType<S> => req.validated as InferType<S>;

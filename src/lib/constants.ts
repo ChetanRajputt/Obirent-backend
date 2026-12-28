@@ -10,3 +10,5 @@ export const API_STATUS = {
   INTERNAL_ERROR: 500,
   SERVICE_UNAVAILABLE: 503,
 } as const;
+
+export const AUTH_COOKIE_NAME = "access_token";
