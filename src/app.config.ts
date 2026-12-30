@@ -16,3 +16,7 @@ export const JWT_SECRET = requireEnv("JWT_SECRET");
 if (JWT_SECRET.length < 32) {
   throw new Error("JWT_SECRET must be at least 32 characters long");
 }
+
+export const AWS_REGION = requireEnv("AWS_REGION");
+export const S3_BUCKET_NAME = requireEnv("S3_BUCKET_NAME");
+export const S3_PUBLIC_BASE_URL = requireEnv("S3_PUBLIC_BASE_URL").replace(/\/+$/, "");

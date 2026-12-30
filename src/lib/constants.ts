@@ -29,3 +29,8 @@ export const RENTAL_PERIODS = ["hour", "day", "week", "month"] as const;
 export const PRODUCT_STATUSES = ["published", "hidden"] as const;
 
 export const MAX_PRODUCT_IMAGES = 5;
+
+export const PRODUCT_SORT_OPTIONS = ["latest", "price_asc", "price_desc"] as const;
+
+export const DEFAULT_PAGE_SIZE = 8;
+export const MAX_PAGE_SIZE = 50;
