@@ -7,6 +7,7 @@ export interface UserRecord {
   phone: string;
   passwordHash: string;
   role: AuthRole;
+  createdAt?: Date;
 }
 
 export type UserDocument = HydratedDocument<UserRecord>;

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import multer from "multer";
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { API_STATUS } from "../lib/constants.js";
 import type { ApiFailure } from "../helpers/response.helper.js";
@@ -30,6 +31,13 @@ const resolveError = (error: unknown): { status: number; message: string } => {
 
   if (error instanceof mongoose.Error.ValidationError) {
     return { status: API_STATUS.BAD_REQUEST, message: Object.values(error.errors)[0]?.message ?? "Invalid data" };
+  }
+
+  if (error instanceof multer.MulterError) {
+    return {
+      status: API_STATUS.BAD_REQUEST,
+      message: error.code === "LIMIT_FILE_SIZE" ? "Each photo must be 5 MB or smaller" : "Invalid image upload",
+    };
   }
 
   if (isHttpError(error)) {

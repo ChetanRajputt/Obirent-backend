@@ -7,6 +7,13 @@ export interface AuthUser {
   role: AuthRole;
 }
 
+export interface AuthProfile {
+  id: string;
+  name: string;
+  phone: string;
+  createdAt: Date;
+}
+
 export interface RegisterInput {
   name: string;
   email: string;

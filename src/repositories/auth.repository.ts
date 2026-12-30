@@ -7,6 +7,9 @@ const findUserByEmail = (email: string): Promise<UserDocument | null> =>
 
 const findUserById = (id: Types.ObjectId): Promise<UserDocument | null> => UserModel.findById(id).exec();
 
+const findProfileById = (id: Types.ObjectId) =>
+  UserModel.findById(id).select("name phone createdAt").exec();
+
 const createUser = (user: { name: string; email: string; phone: string; passwordHash: string }): Promise<UserDocument> =>
   UserModel.create(user);
 
@@ -21,6 +24,7 @@ const deleteSession = (tokenHash: string) => AuthSessionModel.deleteOne({ tokenH
 export const authRepository = {
   findUserByEmail,
   findUserById,
+  findProfileById,
   createUser,
   createSession,
   findSession,
