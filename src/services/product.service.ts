@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { PRODUCT_CATEGORIES } from "../lib/productCatalog.js";
 import { productRepository } from "../repositories/product.repository.js";
 import { authRepository } from "../repositories/auth.repository.js";
+import { userSubscriptionService } from "./userSubscription.service.js";
 import type { ProductDocument } from "../models/product.model.js";
 import { ApiError } from "../utils/apiError.js";
 import { removeProductImages, storeProductImages } from "../helpers/productImage.helper.js";
@@ -41,14 +42,6 @@ const toDetail = async (product: ProductDocument): Promise<ProductDetail> => {
     },
   };
 };
-
-const listCategories = async () =>
-  Promise.all(
-    PRODUCT_CATEGORIES.map(async (category) => ({
-      ...category,
-      listingCount: await productRepository.countByCategory(category.id),
-    })),
-  );
 
 const list = async (query: ProductQuery): Promise<ProductListResponse> => {
   const { items, total } = await productRepository.findPublicPage(query);
@@ -97,13 +90,21 @@ const getContact = async (id: string): Promise<{ phone: string }> => {
   return { phone: `+91 ${owner.phone}` };
 };
 
-const listMine = async (ownerId: string) =>
-  (await productRepository.findByOwner(new mongoose.Types.ObjectId(ownerId))).map((product) => ({
+const listMine = async (ownerId: string) => {
+  const hasActiveSubscription = Boolean(await userSubscriptionService.getActiveForUser(ownerId));
+  return (await productRepository.findByOwner(new mongoose.Types.ObjectId(ownerId))).map((product) => ({
     ...toSummary(product),
-    status: product.status,
+    status: product.status === "published" && !hasActiveSubscription ? "hidden" : product.status,
   }));
+};
 
 const create = async (input: ProductInput, ownerId: string, files: Express.Multer.File[]) => {
+  const subscription = await userSubscriptionService.getActiveForUser(ownerId);
+  if (!subscription) throw ApiError.forbidden("Choose an active subscription plan before creating a listing");
+  const publishedCount = await productRepository.countPublishedByOwner(new mongoose.Types.ObjectId(ownerId));
+  if (publishedCount >= subscription.plan.listingLimit) {
+    throw ApiError.forbidden("Your plan's active listing limit has been reached");
+  }
   if (!files.length || files.length > 5) throw ApiError.badRequest("Add between 1 and 5 product photos");
   const images = await storeProductImages(files);
   try {
@@ -171,4 +172,4 @@ const remove = async (id: string, ownerId: string): Promise<void> => {
   await removeProductImages(product.images);
 };
 
-export const productService = { listCategories, list, featured, recent, ownerProducts, getPublic, getManaged, getContact, listMine, create, update, remove };
+export const productService = { list, featured, recent, ownerProducts, getPublic, getManaged, getContact, listMine, create, update, remove };

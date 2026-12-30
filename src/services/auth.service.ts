@@ -72,6 +72,9 @@ const login = async ({ email, password }: LoginInput): Promise<AuthSession> => {
   if (!user || !passwordMatches) {
     throw ApiError.unauthorized("Invalid email or password");
   }
+  if (user.isBlocked) {
+    throw ApiError.forbidden("This account has been blocked");
+  }
 
   return createSession(user);
 };
@@ -84,7 +87,7 @@ const getUserForSession = async (token: string): Promise<AuthUser> => {
   }
 
   const user = await authRepository.findUserById(session.userId);
-  if (!user) {
+  if (!user || user.isBlocked) {
     await authRepository.deleteSession(tokenHash);
     throw ApiError.unauthorized("Not authenticated");
   }

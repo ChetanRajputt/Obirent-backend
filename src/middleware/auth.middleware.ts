@@ -12,3 +12,10 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
   req.authUser = await authService.getUserForSession(token);
   next();
 };
+
+export const requireAdmin: RequestHandler = (req, _res, next) => {
+  if (req.authUser?.role !== "admin") {
+    throw ApiError.forbidden("Administrator access required");
+  }
+  next();
+};

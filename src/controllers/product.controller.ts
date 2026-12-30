@@ -1,11 +1,12 @@
 import type { RequestHandler } from "express";
 import { sendCreated, sendSuccess } from "../helpers/response.helper.js";
+import { categoryService } from "../services/category.service.js";
 import { productService } from "../services/product.service.js";
 import type { ProductInput, ProductQuery } from "../types/product.types.js";
 import { ApiError } from "../utils/apiError.js";
 
 const listCategories: RequestHandler = async (_req, res) => {
-  sendSuccess(res, await productService.listCategories());
+  sendSuccess(res, await categoryService.list());
 };
 
 const list: RequestHandler = async (req, res) => {

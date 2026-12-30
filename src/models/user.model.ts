@@ -7,6 +7,7 @@ export interface UserRecord {
   phone: string;
   passwordHash: string;
   role: AuthRole;
+  isBlocked: boolean;
   createdAt?: Date;
 }
 
@@ -19,10 +20,12 @@ const userSchema = new Schema<UserRecord>(
     phone: { type: String, required: true, trim: true },
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ["user", "admin"], default: "user", required: true },
+    isBlocked: { type: Boolean, required: true, default: false },
   },
   { timestamps: true },
 );
 
 userSchema.index({ email: 1 }, { unique: true });
+userSchema.index({ isBlocked: 1 });
 
 export const UserModel = model<UserRecord>("User", userSchema);

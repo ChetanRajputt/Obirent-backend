@@ -1,5 +1,7 @@
 import type { SortOrder, Types } from "mongoose";
+import { UserModel } from "../models/user.model.js";
 import { ProductModel, type ProductDocument } from "../models/product.model.js";
+import { userSubscriptionRepository } from "./userSubscription.repository.js";
 import type { ProductQuery } from "../types/product.types.js";
 
 const escapeRegex = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -28,8 +30,17 @@ const sortOrder = (sort: ProductQuery["sort"] = "latest"): Record<string, SortOr
   return { createdAt: -1, _id: -1 };
 };
 
+const findEligibleOwnerIds = async () => {
+  const [blockedOwnerIds, subscribedOwnerIds] = await Promise.all([
+    UserModel.find({ isBlocked: true }).distinct("_id").exec(),
+    userSubscriptionRepository.findActiveUserIds(new Date()),
+  ]);
+  const blockedIds = new Set(blockedOwnerIds.map((id) => id.toString()));
+  return subscribedOwnerIds.filter((id) => !blockedIds.has(id.toString()));
+};
+
 const findPublicPage = async (query: ProductQuery) => {
-  const filter = buildFilter(query);
+  const filter = { ...buildFilter(query), owner: { $in: await findEligibleOwnerIds() } };
   const [items, total] = await Promise.all([
     ProductModel.find(filter)
       .sort(sortOrder(query.sort))
@@ -41,20 +52,34 @@ const findPublicPage = async (query: ProductQuery) => {
   return { items, total };
 };
 
-const findFeatured = () => ProductModel.find({ status: "published", isFeatured: true }).sort({ createdAt: -1 }).limit(4).exec();
-const findRecent = () => ProductModel.find({ status: "published" }).sort({ createdAt: -1 }).limit(4).exec();
-const findOwnerProducts = (ownerId: Types.ObjectId, excludeId: Types.ObjectId) =>
-  ProductModel.find({ status: "published", owner: ownerId, _id: { $ne: excludeId } }).sort({ createdAt: -1 }).limit(4).exec();
-const findPublicById = (id: Types.ObjectId) => ProductModel.findOne({ _id: id, status: "published" }).exec();
+const eligibleOwnerFilter = async () => ({
+  owner: { $in: await findEligibleOwnerIds() },
+});
+const findFeatured = async () =>
+  ProductModel.find({ status: "published", isFeatured: true, ...(await eligibleOwnerFilter()) })
+    .sort({ createdAt: -1 })
+    .limit(4)
+    .exec();
+const findRecent = async () =>
+  ProductModel.find({ status: "published", ...(await eligibleOwnerFilter()) }).sort({ createdAt: -1 }).limit(4).exec();
+const findOwnerProducts = async (ownerId: Types.ObjectId, excludeId: Types.ObjectId) => {
+  const eligibleOwnerIds = await findEligibleOwnerIds();
+  if (!eligibleOwnerIds.some((eligibleOwnerId) => eligibleOwnerId.equals(ownerId))) return [];
+  return ProductModel.find({ status: "published", owner: ownerId, _id: { $ne: excludeId } })
+    .sort({ createdAt: -1 })
+    .limit(4)
+    .exec();
+};
+const findPublicById = async (id: Types.ObjectId) =>
+  ProductModel.findOne({ _id: id, status: "published", ...(await eligibleOwnerFilter()) }).exec();
 const findOwnedById = (id: Types.ObjectId, ownerId: Types.ObjectId) => ProductModel.findOne({ _id: id, owner: ownerId }).exec();
 const findByOwner = (ownerId: Types.ObjectId) => ProductModel.find({ owner: ownerId }).sort({ createdAt: -1 }).exec();
+const countPublishedByOwner = (ownerId: Types.ObjectId) => ProductModel.countDocuments({ owner: ownerId, status: "published" }).exec();
 const create = (input: Record<string, unknown>) => ProductModel.create(input);
 const updateOwned = (id: Types.ObjectId, ownerId: Types.ObjectId, update: Record<string, unknown>) =>
   ProductModel.findOneAndUpdate({ _id: id, owner: ownerId }, { $set: update }, { new: true, runValidators: true }).exec();
 const deleteOwned = (id: Types.ObjectId, ownerId: Types.ObjectId) =>
   ProductModel.findOneAndDelete({ _id: id, owner: ownerId }).exec();
-const countByCategory = (categoryId: string) => ProductModel.countDocuments({ categoryId, status: "published" }).exec();
-
 export const productRepository = {
   findPublicPage,
   findFeatured,
@@ -63,8 +88,8 @@ export const productRepository = {
   findPublicById,
   findOwnedById,
   findByOwner,
+  countPublishedByOwner,
   create,
   updateOwned,
   deleteOwned,
-  countByCategory,
 };

@@ -9,7 +9,9 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test src/validations/auth.schema.test.ts src/validations/product.schema.test.ts src/helpers/productImage.helper.test.ts"
+    "test": "node --import tsx --test src/validations/auth.schema.test.ts src/validations/product.schema.test.ts src/validations/subscriptionPlan.schema.test.ts src/helpers/productImage.helper.test.ts",
+    "seed:categories": "tsx --env-file=.env src/scripts/seedCategories.ts",
+    "admin:promote": "tsx --env-file=.env src/scripts/promoteAdmin.ts"
   },
   "keywords": [],
   "author": "",

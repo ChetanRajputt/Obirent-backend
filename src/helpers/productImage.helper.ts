@@ -1,10 +1,13 @@
 import { mkdir, unlink, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 import type { Express } from "express";
 import { ApiError } from "../utils/apiError.js";
 
-const uploadDirectory = resolve(process.cwd(), "public", "uploads", "products");
+const projectDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+export const uploadsDirectory = resolve(projectDirectory, "public", "uploads");
+const uploadDirectory = resolve(uploadsDirectory, "products");
 
 const getImageExtension = (buffer: Buffer): "jpg" | "png" | "webp" | undefined => {
   if (buffer.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) return "jpg";
