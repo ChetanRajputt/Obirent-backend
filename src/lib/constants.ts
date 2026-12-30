@@ -12,3 +12,20 @@ export const API_STATUS = {
 } as const;
 
 export const AUTH_COOKIE_NAME = "access_token";
+
+export const CATEGORY_ICONS = [
+  "electronics",
+  "vehicles",
+  "furniture",
+  "cameras",
+  "tools",
+  "fashion",
+  "sports",
+  "events",
+] as const;
+
+export const RENTAL_PERIODS = ["hour", "day", "week", "month"] as const;
+
+export const PRODUCT_STATUSES = ["published", "hidden"] as const;
+
+export const MAX_PRODUCT_IMAGES = 5;
